@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#16302b">
+<title>Brewline — Coffee Water Lab</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Brewline">
+<style>
+  :root{
+    --ink:#16302b;        /* deep espresso-green */
+    --ink-soft:#3c5a52;
+    --paper:#f7f4ec;      /* warm paper */
+    --paper-2:#efe9da;
+    --line:#d8cfba;
+    --amber:#c2762c;      /* roasted amber accent */
+    --amber-soft:#e9d4b6;
+    --mg:#1d9e75;         /* magnesium / teal */
+    --buf:#185fa5;        /* buffer / blue */
+    --ca:#993c1d;         /* calcium / coral */
+    --na:#7a5c12;         /* sodium */
+    --danger:#a32d2d;
+    --ok:#3b6d11;
+    --shadow:0 1px 0 rgba(22,48,43,.06);
+    --r:14px;
+    --r-sm:9px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    line-height:1.5;
+    font-size:16px;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  h1,h2,h3{font-weight:600;letter-spacing:-.01em;margin:0}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 16px 64px}
+
+  /* ── Masthead ── */
+  header{
+    padding:34px 0 22px;
+    border-bottom:1.5px solid var(--ink);
+    margin-bottom:24px;
+  }
+  .brandrow{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  #installbtn{margin-left:auto;border:1px solid var(--mg);background:var(--mg);color:#fff;
+    font:inherit;font-size:13px;font-weight:600;padding:8px 14px;border-radius:9px;cursor:pointer;display:none;align-self:center}
+  #installbtn.show{display:inline-block}
+  .logo{
+    font-family:'Spectral',Georgia,serif;
+    font-size:34px;font-weight:600;letter-spacing:-.02em;
+    line-height:1;
+  }
+  .logo .drop{color:var(--mg)}
+  .tagline{
+    font-size:13px;color:var(--ink-soft);
+    text-transform:uppercase;letter-spacing:.14em;
+  }
+  .sub{margin-top:10px;color:var(--ink-soft);font-size:14.5px;max-width:62ch}
+
+  /* ── Tabs ── */
+  .tabs{display:flex;gap:4px;margin:22px 0 0;flex-wrap:wrap}
+  .tab{
+    border:none;background:transparent;cursor:pointer;
+    font:inherit;font-size:14px;font-weight:500;
+    color:var(--ink-soft);
+    padding:9px 15px;border-radius:var(--r-sm) var(--r-sm) 0 0;
+    border-bottom:2px solid transparent;
+  }
+  .tab[aria-selected="true"]{
+    color:var(--ink);border-bottom-color:var(--amber);
+    background:var(--paper-2);
+  }
+
+  /* ── Cards ── */
+  .grid{display:grid;gap:18px}
+  @media(min-width:860px){.cols-3{grid-template-columns:0.92fr 1fr 1fr}}
+  .card{
+    background:#fffdf8;
+    border:1px solid var(--line);
+    border-radius:var(--r);
+    padding:18px 18px 20px;
+    box-shadow:var(--shadow);
+  }
+  .card h3{font-size:15px;display:flex;align-items:center;gap:8px;margin-bottom:4px}
+  .card .eyebrow{
+    font-size:11px;text-transform:uppercase;letter-spacing:.12em;
+    color:var(--ink-soft);font-weight:600;margin-bottom:14px;
+  }
+  .recipe-card{position:relative;overflow:hidden}
+  .recipe-card::before{
+    content:"";position:absolute;top:0;left:0;right:0;height:4px;
+  }
+  .rc-filter::before{background:var(--mg)}
+  .rc-espresso::before{background:var(--ca)}
+
+  /* ── Inputs ── */
+  label.field{display:block;font-size:13px;font-weight:500;margin:0 0 6px}
+  .hint{font-size:12px;color:var(--ink-soft);margin-top:4px}
+  input[type=number]{
+    width:100%;font:inherit;font-size:15px;
+    padding:9px 11px;border:1px solid var(--line);
+    border-radius:var(--r-sm);background:var(--paper);color:var(--ink);
+  }
+  input[type=number]:focus{outline:none;border-color:var(--mg);
+    box-shadow:0 0 0 3px rgba(29,158,117,.15)}
+
+  .slider-row{margin:14px 0}
+  .slider-top{display:flex;justify-content:space-between;align-items:baseline;font-size:13px}
+  .slider-top .val{font-weight:600;font-variant-numeric:tabular-nums}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:4px;
+    background:var(--line);border-radius:4px;margin:9px 0 2px;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:19px;height:19px;border-radius:50%;
+    background:var(--amber);cursor:pointer;border:2px solid #fffdf8;
+    box-shadow:0 1px 3px rgba(22,48,43,.3);
+  }
+  input[type=range]::-moz-range-thumb{
+    width:19px;height:19px;border-radius:50%;background:var(--amber);
+    cursor:pointer;border:2px solid #fffdf8;
+  }
+  .ratiomarks{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-soft)}
+
+  /* ── Result block ── */
+  .result{margin-top:8px;padding-top:14px;border-top:1px dashed var(--line)}
+  .doses{display:grid;gap:8px;margin-bottom:14px}
+  .dose{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:10px 12px;background:var(--paper);border-radius:var(--r-sm);
+    border:1px solid var(--line);
+  }
+  .dose .mname{font-size:13.5px;display:flex;align-items:center;gap:8px}
+  .dose .swatch{width:9px;height:9px;border-radius:2px;flex:none}
+  .dose .amt{font-weight:600;font-variant-numeric:tabular-nums;font-size:15px}
+  .dose .amt small{font-weight:400;color:var(--ink-soft);font-size:12px}
+  .tdsbig{font-family:'Spectral',Georgia,serif;font-size:30px;font-weight:600;color:var(--mg);line-height:1}
+  .tdsbig.espr{color:var(--ca)}
+  .tdslab{font-size:12px;color:var(--ink-soft);margin-top:2px}
+
+  /* ── Ion table ── */
+  table.ions{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}
+  table.ions th{text-align:left;font-weight:600;color:var(--ink-soft);
+    font-size:11px;text-transform:uppercase;letter-spacing:.08em;padding:0 0 6px}
+  table.ions td{padding:4px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+  table.ions td:last-child,table.ions th:last-child{text-align:right}
+
+  /* ── Notices ── */
+  .notice{border-radius:var(--r-sm);padding:9px 12px;font-size:12.5px;margin-top:12px}
+  .notice.blue{background:#e8f1fb;color:#0c447c}
+  .notice.purple{background:#efe7f6;color:#3c3489}
+  .notice.amber{background:#faf0dd;color:#854f0b}
+  .notice.danger{background:#fbeaea;color:var(--danger)}
+
+  /* ── Mineral toggle list ── */
+  .mlist{display:grid;gap:8px}
+  .mtoggle{
+    display:flex;align-items:flex-start;gap:11px;padding:11px 12px;
+    border:1px solid var(--line);border-radius:var(--r-sm);
+    cursor:pointer;background:var(--paper);transition:border-color .12s;
+  }
+  .mtoggle:hover{border-color:var(--ink-soft)}
+  .mtoggle.on{border-color:var(--mg);background:#f0faf6}
+  .mtoggle.warn.on{border-color:var(--amber);background:#fdf6ea}
+  .mtoggle input{margin-top:3px;accent-color:var(--mg);width:16px;height:16px;flex:none}
+  .mtoggle .mt-body{flex:1}
+  .mtoggle .mt-name{font-size:14px;font-weight:600;display:flex;align-items:center;gap:7px}
+  .mtoggle .mt-formula{font-weight:400;color:var(--ink-soft);font-size:12px}
+  .mtoggle .mt-desc{font-size:12px;color:var(--ink-soft);margin-top:3px}
+  .pill{font-size:10px;font-weight:600;padding:2px 7px;border-radius:20px;text-transform:uppercase;letter-spacing:.05em}
+  .pill.have{background:var(--mg);color:#fff}/* deprecated, unused */
+  .pill.risk{background:#fbeaea;color:var(--danger)}
+  .pill.adv{background:var(--amber-soft);color:#854f0b}
+  .shrow{display:flex;align-items:center;gap:9px;margin-top:8px}
+  .shlab{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;width:88px;flex:none}
+  .shlab.hard{color:var(--mg)}
+  .shlab.buf{color:var(--buf)}
+  .shslider{flex:1;margin:0}
+  .shval{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;width:24px;text-align:right}
+  .modetog{display:flex;gap:4px;margin-bottom:14px;background:var(--paper);padding:3px;border-radius:var(--r-sm);border:1px solid var(--line)}
+  .modetog button{flex:1;border:none;background:transparent;font:inherit;font-size:12.5px;font-weight:600;
+    cursor:pointer;color:var(--ink-soft);padding:7px;border-radius:6px}
+  .modetog button.on{background:var(--ink);color:var(--paper)}
+  .iontargets{display:grid;gap:10px;margin-top:6px}
+  .iontargets .ir{display:flex;align-items:center;gap:10px}
+  .iontargets .ir label{font-size:13px;font-weight:500;width:52px;flex:none}
+  .iontargets .ir input{width:90px}
+  .iontargets .ir .unit{font-size:12px;color:var(--ink-soft)}
+
+  /* ── Batch / stock-solution controls ── */
+  .prepbox{margin-top:16px;padding:14px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-sm)}
+  .modetog2{display:flex;gap:4px;margin-bottom:12px;background:#fffdf8;padding:3px;border-radius:var(--r-sm);border:1px solid var(--line)}
+  .modetog2 button{flex:1;border:none;background:transparent;font:inherit;font-size:12px;font-weight:600;
+    cursor:pointer;color:var(--ink-soft);padding:7px;border-radius:6px}
+  .modetog2 button.on{background:var(--mg);color:#fff}
+  .inrow{display:flex;align-items:center;gap:8px}
+  .inrow input{width:88px;font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line);
+    border-radius:var(--r-sm);background:#fffdf8;color:var(--ink)}
+  .inrow .unit{font-size:12.5px;color:var(--ink-soft)}
+  .doseline{margin-top:10px;padding:10px 12px;background:#eef7f2;border:1px solid var(--mg);
+    border-radius:var(--r-sm);font-size:13px}
+  .doseline b{font-variant-numeric:tabular-nums}
+  .doseline .big{font-family:'Spectral',Georgia,serif;font-size:18px;font-weight:600;color:var(--mg)}
+  .unittog{display:inline-flex;border:1px solid var(--line);border-radius:var(--r-sm);overflow:hidden;background:#fffdf8}
+  .unittog button{border:none;background:transparent;font:inherit;font-size:12px;font-weight:600;cursor:pointer;
+    color:var(--ink-soft);padding:7px 11px}
+  .unittog button.on{background:var(--ink);color:var(--paper)}
+  .stocklabel{font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;margin:10px 0 4px;color:var(--ink)}
+  .stocklabel.hard{color:var(--mg)}
+  .stocklabel.buf{color:var(--buf)}
+  .blendbanner{background:#fdf6ea;border:1px solid var(--amber-soft);border-left:3px solid var(--amber);
+    border-radius:var(--r-sm);padding:9px 11px;font-size:12px;color:#7a5510;margin-bottom:10px;line-height:1.45}
+  .flag{border-radius:var(--r-sm);padding:9px 12px;font-size:12.5px;margin-top:8px;line-height:1.45}
+  .flag.bad{background:var(--bad-bg);border:1px solid var(--bad-bd);color:var(--bad-tx)}
+  .flag.warn{background:var(--warn-bg);border:1px solid var(--warn-bd);color:var(--warn-tx)}
+  .dose-bad{border-color:var(--bad-bd);background:var(--bad-bg)}
+
+  /* ── Formula reference ── */
+  .formula-card .fh{font-size:14px;font-weight:600;margin:16px 0 5px;color:var(--ink)}
+  .formula-card .fh:first-of-type{margin-top:4px}
+  .formula-card .fp{font-size:13.5px;color:var(--ink-soft);margin:0 0 8px;line-height:1.5}
+  .formula{background:var(--paper-2);border-radius:var(--r-sm);padding:10px 13px;margin:0 0 8px;
+    font-family:'Spectral',Georgia,serif;font-size:14.5px;color:var(--ink);overflow-x:auto}
+
+  /* ── Recipe library ── */
+  .rcard{border:1px solid var(--line);border-radius:var(--r);padding:15px 16px;margin-bottom:12px;background:var(--paper)}
+  .rcard.fav{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber) inset}
+  .rcard-top{display:flex;align-items:flex-start;gap:10px}
+  .rcard-name{font-family:'Spectral',Georgia,serif;font-size:18px;font-weight:600;flex:1}
+  .rcard-name .made-badge{font-family:'Inter',sans-serif;font-size:10.5px;font-weight:700;text-transform:uppercase;
+    letter-spacing:.05em;color:var(--ok-tx);background:var(--ok-bg);border:1px solid var(--ok-bd);
+    border-radius:20px;padding:2px 8px;margin-left:8px;vertical-align:middle}
+  .rcard-desc{font-size:13px;color:var(--ink-soft);margin:4px 0 12px}
+  .rcard-figs{display:grid;gap:12px;margin-bottom:12px}
+  @media(min-width:560px){.rcard-figs{grid-template-columns:1fr 1fr}}
+  .figbox{background:#fffdf8;border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px}
+  .figbox .ft{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);font-weight:700;margin-bottom:6px}
+  .figbox .fr{display:flex;justify-content:space-between;font-size:13px;font-variant-numeric:tabular-nums;padding:2px 0}
+  .figbox .fr span:first-child{color:var(--ink-soft)}
+  .rcard-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .rbtn{border:none;font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:9px 14px;border-radius:var(--r-sm)}
+  .rbtn.load{background:var(--ink);color:var(--paper)}
+  .rbtn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink-soft)}
+  .rbtn.ghost.on{border-color:var(--amber);color:var(--amber)}
+  .rbtn.made.on{border-color:var(--ok-bd);color:var(--ok-tx);background:var(--ok-bg)}
+  .rstars{display:inline-flex;gap:2px}
+  .rstar{cursor:pointer;font-size:18px;color:var(--line);line-height:1}
+  .rstar.on{color:var(--amber)}
+  .rnote{width:100%;margin-top:10px;font:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--line);
+    border-radius:var(--r-sm);background:#fffdf8;color:var(--ink);resize:vertical;min-height:38px;display:none}
+  .rnote.show{display:block}
+  .pipnote{font-size:12px;margin-top:8px}
+  .pipnote.ok{color:var(--ok-tx)}
+  .pipnote.warn{color:var(--warn-tx)}
+
+  /* ── Coffee spec panel ── */
+  .chipset{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+  .chip{
+    border:1px solid var(--line);background:var(--paper);
+    border-radius:20px;padding:7px 13px;font-size:13px;cursor:pointer;
+    font:inherit;color:var(--ink);
+  }
+  .chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .specgrid{display:grid;gap:16px}
+  @media(min-width:680px){.specgrid{grid-template-columns:1fr 1fr}}
+  .reco{
+    margin-top:18px;padding:16px;border-radius:var(--r);
+    background:linear-gradient(0deg,var(--paper-2),var(--paper-2));
+    border:1px solid var(--line);
+  }
+  .reco h3{font-family:'Spectral',Georgia,serif;font-size:19px;margin-bottom:3px}
+  .reco .rsub{font-size:13px;color:var(--ink-soft);margin-bottom:12px}
+  .recobars{display:grid;gap:10px}
+  .rbar-lab{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:3px}
+  .rbar{height:8px;background:var(--line);border-radius:6px;overflow:hidden}
+  .rbar i{display:block;height:100%;border-radius:6px}
+  .applybtn{
+    margin-top:14px;width:100%;border:none;cursor:pointer;font:inherit;
+    font-size:14px;font-weight:600;padding:12px;border-radius:var(--r-sm);
+    background:var(--ink);color:var(--paper);
+  }
+  .applybtn:active{transform:scale(.99)}
+
+  /* presets */
+  .presets{display:grid;gap:8px;grid-template-columns:1fr 1fr}
+  @media(min-width:520px){.presets{grid-template-columns:repeat(4,1fr)}}
+  .preset{
+    border:1px solid var(--line);background:var(--paper);border-radius:var(--r-sm);
+    padding:11px 9px;cursor:pointer;font:inherit;text-align:left;color:var(--ink);
+  }
+  .preset:hover{border-color:var(--amber)}
+  .preset .pn{font-size:13px;font-weight:600}
+  .preset .pd{font-size:11px;color:var(--ink-soft);margin-top:2px}
+
+  .footnote{font-size:12px;color:var(--ink-soft);margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}
+  .hidden{display:none !important}
+  @media(prefers-reduced-motion:reduce){*{transition:none !important}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Spectral:wght@500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brandrow">
+      <span class="logo">Brew<span class="drop">line</span></span>
+      <span class="tagline">Coffee Water Lab</span>
+      <button id="installbtn">Install app</button>
+    </div>
+    <p class="sub">Build remineralised brewing water from RO or distilled water. Pick your minerals, set a target, and get exact doses per litre — tuned for filter or espresso.</p>
+    <nav class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" data-tab="build">Build water</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="coffee">Match a coffee</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="recipes">Recipes</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="learn">Reference</button>
+    </nav>
+  </header>
+
+  <!-- ════════ BUILD TAB ════════ -->
+  <section id="tab-build">
+
+    <div class="grid cols-3">
+
+      <!-- Setup column -->
+      <div class="card" style="align-self:start">
+        <div class="eyebrow">Setup</div>
+        <label class="field" for="base">Base water TDS (ppm)</label>
+        <input type="number" id="base" value="25" min="0" max="300" step="1">
+        <p class="hint">Measure your RO or distilled output with a TDS meter before dosing.</p>
+
+        <div class="prepbox">
+          <div class="modetog2" id="preptog">
+            <button data-prep="direct" class="on">Weigh per batch</button>
+            <button data-prep="stock">Stock solution</button>
+          </div>
+
+          <div id="direct-ctrl">
+            <label class="field" for="batchL">Batch size to make</label>
+            <div class="inrow"><input type="number" id="batchL" value="1" min="0.1" max="20" step="0.1"><span class="unit">litres</span></div>
+            <p class="hint">Doses below are scaled to this volume.</p>
+          </div>
+
+          <div id="stock-ctrl" class="hidden">
+            <label class="field" for="stockX">Concentrate strength</label>
+            <div class="inrow"><input type="number" id="stockX" value="1000" min="2" max="2000" step="1"><span class="unit">× strength</span></div>
+
+            <label class="field" style="margin-top:10px">Stock volume to prepare <span style="color:var(--ink-soft);font-weight:400">(per vial)</span></label>
+            <div class="inrow">
+              <input type="number" id="stockVol" value="10" min="1" max="2000" step="1">
+              <span class="unittog" id="stockUnitTog"><button data-u="mL" class="on">mL</button><button data-u="L">L</button></span>
+            </div>
+
+            <label class="field" style="margin-top:10px">Coffee water per brew <span style="color:var(--ink-soft);font-weight:400">(batch)</span></label>
+            <div class="inrow">
+              <input type="number" id="batchVol" value="1" min="0.01" max="20" step="0.1">
+              <span class="unittog" id="batchUnitTog"><button data-u="mL">mL</button><button data-u="L" class="on">L</button></span>
+            </div>
+
+            <p class="hint">Two separate stocks are produced — a hardness stock and a buffer stock — so concentrated magnesium and bicarbonate are never stored together (avoids carbonate precipitation).</p>
+          </div>
+        </div>
+
+        <div style="margin-top:18px">
+          <div class="modetog" id="modetog">
+            <button data-mode="blend" class="on">Blend</button>
+            <button data-mode="ion">Ion targets</button>
+          </div>
+
+          <div id="blend-help" class="hint" style="margin:-6px 0 12px">
+            Tick minerals, then set each one's share within hardness or buffer. Shares are relative — they're normalised automatically.
+          </div>
+
+          <div id="ion-panel" class="hidden">
+            <div class="hint" style="margin:-6px 0 12px">
+              Set target ppm per cation. The salt carrying each ion is chosen from what you've enabled; its partner anion (SO₄ or Cl) follows from chemistry and is shown below.
+            </div>
+            <div class="iontargets">
+              <div class="ir"><label>Mg²⁺</label><input type="number" id="it-mg" value="18" min="0" max="60" step="1"><span class="unit">ppm</span></div>
+              <div class="ir"><label>Ca²⁺</label><input type="number" id="it-ca" value="0" min="0" max="60" step="1"><span class="unit">ppm</span></div>
+              <div class="ir"><label>HCO₃⁻</label><input type="number" id="it-hco3" value="40" min="0" max="120" step="1"><span class="unit">ppm</span></div>
+            </div>
+          </div>
+
+          <div class="eyebrow" style="margin-bottom:8px">Minerals</div>
+          <div class="mlist" id="mlist"></div>
+        </div>
+      </div>
+
+      <!-- Filter column -->
+      <div class="card recipe-card rc-filter">
+        <h3><span>Filter / pour-over</span></h3>
+        <div class="eyebrow">Softer, brighter, clarity-forward</div>
+
+        <div class="slider-row">
+          <div class="slider-top"><span>Target TDS</span><span class="val"><span id="ftds-v">105</span> ppm</span></div>
+          <input type="range" id="ftds" min="40" max="250" value="105" step="5">
+        </div>
+        <div class="slider-row">
+          <div class="slider-top"><span>Hardness vs buffer</span><span class="val"><span id="fratio-v">55</span>% hardness</span></div>
+          <input type="range" id="fratio" min="20" max="85" value="55" step="1">
+          <div class="ratiomarks"><span>more buffer</span><span>more hardness</span></div>
+        </div>
+
+        <div class="result">
+          <div class="doses" id="fdoses"></div>
+          <div class="tdsbig"><span id="ftds-out">105</span> <span style="font-size:15px">ppm</span></div>
+          <div class="tdslab">estimated final TDS &middot; in the cup</div>
+          <table class="ions"><thead><tr><th>Ion</th><th>mg/L</th></tr></thead><tbody id="fions"></tbody></table>
+        </div>
+      </div>
+
+      <!-- Espresso column -->
+      <div class="card recipe-card rc-espresso">
+        <h3><span>Espresso</span></h3>
+        <div class="eyebrow">Stronger extraction, tames acidity</div>
+
+        <div class="slider-row">
+          <div class="slider-top"><span>Target TDS</span><span class="val"><span id="etds-v">145</span> ppm</span></div>
+          <input type="range" id="etds" min="40" max="250" value="145" step="5">
+        </div>
+        <div class="slider-row">
+          <div class="slider-top"><span>Hardness vs buffer</span><span class="val"><span id="eratio-v">60</span>% hardness</span></div>
+          <input type="range" id="eratio" min="20" max="85" value="60" step="1">
+          <div class="ratiomarks"><span>more buffer</span><span>more hardness</span></div>
+        </div>
+
+        <div class="result">
+          <div class="doses" id="edoses"></div>
+          <div class="tdsbig espr"><span id="etds-out">145</span> <span style="font-size:15px">ppm</span></div>
+          <div class="tdslab">estimated final TDS &middot; in the cup</div>
+          <div class="notice danger hidden" id="echloride-warn"><strong>Chloride in espresso water.</strong> Magnesium chloride can pit stainless and copper boilers. Keep chloride under 50 ppm or use it for filter only.</div>
+          <table class="ions"><thead><tr><th>Ion</th><th>mg/L</th></tr></thead><tbody id="eions"></tbody></table>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ════════ COFFEE TAB ════════ -->
+  <section id="tab-coffee" class="hidden">
+    <div class="card">
+      <div class="eyebrow">Quick start</div>
+      <div class="presets" id="presets"></div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <div class="eyebrow">Or describe the coffee</div>
+      <div class="specgrid">
+        <div>
+          <label class="field">Process</label>
+          <div class="chipset" id="chips-process"></div>
+        </div>
+        <div>
+          <label class="field">Roast level</label>
+          <div class="chipset" id="chips-roast"></div>
+        </div>
+        <div>
+          <label class="field">Brew method</label>
+          <div class="chipset" id="chips-method"></div>
+        </div>
+        <div>
+          <label class="field">Flavour goal</label>
+          <div class="chipset" id="chips-goal"></div>
+        </div>
+      </div>
+
+      <div class="reco" id="reco">
+        <h3 id="reco-title">Pick a few options above</h3>
+        <p class="rsub" id="reco-sub">The recommendation updates as you choose. Defaults to a balanced filter profile.</p>
+        <div class="recobars">
+          <div>
+            <div class="rbar-lab"><span>Target TDS</span><span id="reco-tds-l">110 ppm</span></div>
+            <div class="rbar"><i id="reco-tds-bar" style="width:50%;background:var(--mg)"></i></div>
+          </div>
+          <div>
+            <div class="rbar-lab"><span>Hardness share</span><span id="reco-hard-l">55%</span></div>
+            <div class="rbar"><i id="reco-hard-bar" style="width:55%;background:var(--amber)"></i></div>
+          </div>
+        </div>
+        <button class="applybtn" id="applyreco">Send to build → filter</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════ RECIPES TAB ════════ -->
+  <section id="tab-recipes" class="hidden">
+    <div class="card">
+      <div class="eyebrow">Recipe library</div>
+      <p style="font-size:14px;color:var(--ink-soft);margin:-6px 0 4px">
+        The Barista Hustle water set, plus classic targets. Each shows both the water-chemistry
+        figures (hardness &amp; alkalinity as CaCO₃) and what the app builds (dissolved-solids ppm).
+        Load one to set the sliders; mark, favourite, and note as you work through them.
+      </p>
+      <div class="hint" style="margin-bottom:14px">Tracking is saved on this device only.</div>
+      <div id="recipe-list"></div>
+    </div>
+  </section>
+
+  <!-- ════════ LEARN TAB ════════ -->
+  <section id="tab-learn" class="hidden">
+    <div class="card">
+      <div class="eyebrow">What each ion does</div>
+      <table class="ions" style="font-size:13.5px">
+        <thead><tr><th>Ion</th><th style="text-align:left">Role in the cup</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Mg²⁺</strong></td><td style="text-align:left">Primary extractor. Lifts sweetness, fruit, brightness.</td></tr>
+          <tr><td><strong>Ca²⁺</strong></td><td style="text-align:left">Extractor leaning to body and roundness. Scale-prone.</td></tr>
+          <tr><td><strong>HCO₃⁻</strong></td><td style="text-align:left">Buffer. Softens acidity. Too much flattens the cup.</td></tr>
+          <tr><td><strong>SO₄²⁻</strong></td><td style="text-align:left">Sharpens definition and intensity. Can add harshness.</td></tr>
+          <tr><td><strong>Cl⁻</strong></td><td style="text-align:left">Smooths and rounds. Corrosive to espresso boilers.</td></tr>
+          <tr><td><strong>Na⁺ / K⁺</strong></td><td style="text-align:left">Warmth, texture, mild bitterness suppression.</td></tr>
+        </tbody>
+      </table>
+      <div class="notice amber">General target zone: TDS roughly 80–150 ppm, with most hardness from magnesium and alkalinity (HCO₃⁻) kept near 40 ppm so acidity stays lively.</div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <div class="eyebrow">Saved minerals — chemistry used</div>
+      <table class="ions" style="font-size:13px">
+        <thead><tr><th>Mineral</th><th style="text-align:left">Delivers</th></tr></thead>
+        <tbody id="learn-minerals"></tbody>
+      </table>
+      <p class="hint" style="margin-top:10px">Doses are computed from molar mass and the ion fraction each compound contributes, then scaled to hit your target TDS net of the base water reading.</p>
+    </div>
+
+    <div class="card formula-card" style="margin-top:18px">
+      <div class="eyebrow">Every formula the app uses — do it by hand</div>
+
+      <h4 class="fh">1 · Ion mass fraction of a compound</h4>
+      <p class="fp">Each salt delivers its ions in a fixed ratio set by molar mass. The mass fraction of an ion in a compound is:</p>
+      <div class="formula">f(ion) = (n · M<sub>ion</sub>) / M<sub>compound</sub></div>
+      <p class="fp">where <i>n</i> is how many of that ion per formula unit. Example — Mg²⁺ in Epsom salt (MgSO₄·7H₂O, M = 246.47): f = (1 · 24.305) / 246.47 = <b>0.0986</b>. So 1 g of Epsom in 1 L gives 98.6 mg/L Mg²⁺ and, since SO₄ f = 0.390, 390 mg/L sulfate.</p>
+
+      <h4 class="fh">2 · Grams of salt for a target ion concentration</h4>
+      <div class="formula">grams (per L) = (ppm<sub>ion</sub> / 1000) / f(ion)</div>
+      <p class="fp">Example — 10 ppm Mg²⁺ from Epsom: (10/1000) / 0.0986 = <b>0.1014 g/L</b>.</p>
+
+      <h4 class="fh">3 · Hardness &amp; alkalinity as CaCO₃ (water-chemistry convention)</h4>
+      <p class="fp">Hardness and alkalinity are traditionally expressed as ppm CaCO₃ equivalent. Because hardness depends on <i>moles</i> of divalent ion (not mass), the salt needed is:</p>
+      <div class="formula">grams (per L) = M<sub>salt</sub> / 100090 × ppm<sub>hardness as CaCO₃</sub></div>
+      <p class="fp">(100090 = molar mass of CaCO₃ × 1000; Barista Hustle round it to 100000.) For alkalinity, CaCO₃ acts with an equivalent weight of 50.045, so:</p>
+      <div class="formula">grams (per L) = M<sub>bicarbonate</sub> / 50045 × ppm<sub>alkalinity as CaCO₃</sub></div>
+      <p class="fp">Example — 100 ppm hardness from Epsom: 246.47/100090 × 100 = <b>0.246 g</b>. 100 ppm alkalinity from NaHCO₃ (M = 84.007): 84.007/50045 × 100 = <b>0.168 g</b>.</p>
+
+      <h4 class="fh">4 · Converting CaCO₃ figures into ion ppm (what the app stores)</h4>
+      <div class="formula">Mg²⁺ ppm = (hardness<sub>CaCO₃</sub> / 100.09) × 24.305</div>
+      <div class="formula">HCO₃⁻ ppm = (alkalinity<sub>CaCO₃</sub> / 50.045) × 61.017</div>
+      <p class="fp">The partner ions follow from the salt: SO₄²⁻ ppm = Mg ppm × (96.06/24.305); Na⁺ ppm = HCO₃ ppm × (22.99/61.017).</p>
+
+      <h4 class="fh">5 · Total dissolved solids (the app's TDS)</h4>
+      <div class="formula">TDS = base water ppm + Σ (all added ion ppm)</div>
+      <p class="fp">The waters of crystallisation (the ·7H₂O in Epsom) are <i>not</i> counted — they join the solvent. Only Mg²⁺ + SO₄²⁻ etc. count as solids.</p>
+
+      <h4 class="fh">6 · Hardness-vs-buffer split (the slider)</h4>
+      <p class="fp">The app divides the added TDS into a hardness share <i>h</i> and a buffer share (1−<i>h</i>), then back-solves each salt:</p>
+      <div class="formula">hardness TDS = (target − base) · h&nbsp;&nbsp;&nbsp;buffer TDS = (target − base) · (1−h)</div>
+      <p class="fp">Each salt's "TDS per unit driver ion" = (sum of its ion fractions) / (driver ion fraction); divide the role's TDS by that to get the driver-ion ppm, then use formula 2.</p>
+
+      <h4 class="fh">7 · Stock concentrate &amp; pipette dosing</h4>
+      <div class="formula">grams into vial = (per-litre dose) × strength × vial volume (L)</div>
+      <div class="formula">dose per brew (L) = batch volume (L) / strength</div>
+      <div class="formula">brews per vial = vial volume / dose volume</div>
+      <p class="fp">Example — 1000× strength, 10 mL vial, 1 L batch: dose = 1/1000 = 0.001 L = <b>1 mL</b> (1000 µL); vial yields 10/1 ×... = <b>10 brews</b>. Two stocks (hardness + buffer) are dosed separately.</p>
+
+      <div class="note blue" style="margin-top:14px">A note on TDS meters: the ppm here is true dissolved-solids mass. A conductivity meter converts via a factor (often 0.5, NaCl scale) and reads magnesium sulfate low, so the meter number can sit below these figures. Both are correct — different yardsticks.</div>
+    </div>
+  </section>
+
+  <p class="footnote">
+    Works offline — save this file and open it in any browser, or add it to your phone's home screen. All calculations run locally; nothing is uploaded. Estimates are starting points; trust your palate and adjust.
+  </p>
+
+</div>
+
+<script>
+/* ───────────────── Mineral chemistry ───────────────── */
+/* Each mineral lists the ions it contributes per gram dissolved in 1 L,
+   derived from molar mass and stoichiometry. ppm per gram/L = (ion_mass_per_formula / molar_mass) * 1e3 ... 
+   but we work the other way: given desired ion ppm, grams = (ppm/1000)/(ionFraction).
+   Here ionFraction = (n_ion * MW_ion) / MW_compound. */
+const MW = { Mg:24.305, Ca:40.078, K:39.098, Na:22.990, HCO3:61.017, SO4:96.06, Cl:35.45, CO3:60.008,
+             citrate:189.10 };
+
+/* compound definitions
+   sol = approximate solubility in g/L of the compound in water at ~20 °C (used only to
+   flag impractical concentrated stocks; values are conservative/rounded). */
+const MINERALS = {
+  epsom:    { name:"Epsom salt",            formula:"MgSO₄·7H₂O", mw:246.47, adv:false, risk:false, sol:700,
+              ions:{ Mg:1, SO4:1 }, role:"hardness", note:"Magnesium + sulfate. The DIY standard." },
+  kbicarb:  { name:"Potassium bicarbonate", formula:"KHCO₃",      mw:100.12, adv:false, risk:false, sol:220,
+              ions:{ K:1, HCO3:1 }, role:"buffer", note:"Clean alkalinity, no sodium." },
+  mgcl:     { name:"Magnesium chloride",    formula:"MgCl₂·6H₂O", mw:203.30, adv:false, risk:true, sol:1670,
+              ions:{ Mg:1, Cl:2 }, role:"hardness", note:"Smooth, rounded. Filter only — corrodes boilers." },
+  nabicarb: { name:"Sodium bicarbonate",    formula:"NaHCO₃",     mw:84.007, adv:false, risk:false, sol:96,
+              ions:{ Na:1, HCO3:1 }, role:"buffer", note:"Adds warmth and texture via sodium." },
+  cacitrate:{ name:"Calcium citrate",       formula:"Ca₃(C₆H₅O₇)₂", mw:498.43, adv:false, risk:false, sol:0.95,
+              ions:{ Ca:3 }, role:"hardness", note:"Body and sweetness. Espresso-safe (no chloride)." },
+  mgcarb:   { name:"Magnesium carbonate",   formula:"MgCO₃",      mw:84.31,  adv:true,  risk:false, sol:0.1,
+              ions:{ Mg:1, CO3:1 }, role:"both", note:"Hardness + carbonate buffer. Poorly soluble — needs CO₂." }
+};
+
+/* state: which minerals are enabled */
+const enabled = { epsom:true, kbicarb:true, mgcl:false, nabicarb:false, cacitrate:false, mgcarb:false };
+
+/* preparation state: direct weigh per batch, or two-stock concentrate */
+const prep = { method:'direct', batchL:1,
+               strength:1000, stockVol:10, stockUnit:'mL', batchVol:1, batchUnit:'L' };
+/* helpers: convert a {vol,unit} to litres */
+function toL(vol,unit){ return unit==='mL' ? vol/1000 : vol; }
+
+/* role of each mineral: hardness | buffer | both */
+const roleOf = { epsom:"hardness", kbicarb:"buffer", mgcl:"hardness",
+                 nabicarb:"buffer", cacitrate:"hardness", mgcarb:"both" };
+
+/* blend shares: relative weight (0-100) of each enabled mineral within its role.
+   For "both" minerals we track a hardness share and a buffer share separately. */
+const share = { epsom:50, kbicarb:50, mgcl:50, nabicarb:50, cacitrate:50,
+                mgcarb_h:50, mgcarb_b:50 };
+
+/* recipe mode: 'blend' (default) or 'ion' (advanced ion targeting) */
+let mode = 'blend';
+
+/* ion targets for advanced mode (ppm of each driver) */
+const ionTarget = { Mg:18, Ca:0, HCO3:40, Na:0, K:0 };
+
+function hardnessCands(){ return Object.keys(MINERALS).filter(k=>enabled[k] && (roleOf[k]==="hardness"||roleOf[k]==="both")); }
+function bufferCands(){   return Object.keys(MINERALS).filter(k=>enabled[k] && (roleOf[k]==="buffer" ||roleOf[k]==="both")); }
+function shareKey(k, role){ return roleOf[k]==="both" ? (role==="hardness"?k+"_h":k+"_b") : k; }
+/* normalised percentage this mineral contributes within its role's blend */
+function sharePct(key, role){
+  const cands = role==="hardness" ? hardnessCands() : bufferCands();
+  const weights = cands.map(k=>Math.max(share[shareKey(k,role)]||0,0));
+  const sum = weights.reduce((a,b)=>a+b,0);
+  if(sum<=0) return 0;
+  const mine = Math.max(share[shareKey(key,role)]||0,0);
+  return Math.round(mine/sum*100);
+}
+
+/* ion fraction by weight for a compound */
+function ionFraction(m, ion){
+  if(!m.ions[ion]) return 0;
+  return (m.ions[ion] * MW[ion]) / m.mw;
+}
+/* TDS contributed per mg/L of the *driver* ion (sum of all ions in compound) */
+function compoundTdsPerDriver(m, driverIon){
+  const driverMassFrac = ionFraction(m, driverIon);
+  if(driverMassFrac===0) return 0;
+  let total=0;
+  for(const ion in m.ions){ total += ionFraction(m,ion); }
+  return total / driverMassFrac;  // total ion mass per unit driver-ion mass
+}
+
+/* helper: add a mineral's full ion contribution given a driver ion ppm */
+function addMineral(ions, doses, key, driver, driverPpm){
+  const m = MINERALS[key];
+  const grams = (driverPpm/1000) / ionFraction(m, driver);
+  doses.push({ key, name:m.name, grams });
+  for(const ion in m.ions){ ions[ion] += driverPpm * (ionFraction(m,ion)/ionFraction(m,driver)); }
+}
+function driverOf(m){
+  return m.ions.Mg ? "Mg" : (m.ions.Ca ? "Ca" : (m.ions.HCO3 ? "HCO3" : (m.ions.CO3 ? "CO3" : null)));
+}
+
+/* ───────────────── Dose engine ─────────────────
+   BLEND mode: split net TDS into hardness/buffer shares; within each role,
+     split that role's TDS across all active minerals by their relative share weights.
+   ION mode: solve gram doses directly from target ppm of each driver ion. */
+function computeRecipe(baseTds, targetTds, hardnessPct){
+  const ions = { Mg:0, Ca:0, K:0, Na:0, HCO3:0, SO4:0, Cl:0, CO3:0 };
+  const doses = [];
+
+  if(mode==='ion'){
+    // Each driver ion is delivered by the first enabled mineral that carries it.
+    // Mg -> epsom|mgcl|mgcarb ; Ca -> cacitrate ; HCO3 -> kbicarb|nabicarb ; etc.
+    const pick = {
+      Mg:  ["epsom","mgcl","mgcarb"].find(k=>enabled[k]),
+      Ca:  ["cacitrate"].find(k=>enabled[k]),
+      HCO3:["kbicarb","nabicarb","mgcarb"].find(k=>enabled[k])
+    };
+    if(pick.Mg && ionTarget.Mg>0)   addMineral(ions,doses,pick.Mg,"Mg",ionTarget.Mg);
+    if(pick.Ca && ionTarget.Ca>0)   addMineral(ions,doses,pick.Ca,"Ca",ionTarget.Ca);
+    if(pick.HCO3 && ionTarget.HCO3>0){
+      // mgcarb as buffer would double-count Mg; only use it for HCO3 if it's the buffer pick
+      const drv = MINERALS[pick.HCO3].ions.HCO3 ? "HCO3" : "CO3";
+      addMineral(ions,doses,pick.HCO3,drv,ionTarget.HCO3);
+    }
+    let mt=0; for(const i in ions) mt+=ions[i];
+    return { doses, ions, finalTds: Math.round(baseTds + mt), mode:'ion' };
+  }
+
+  // BLEND mode
+  const net = Math.max(targetTds - baseTds, 0);
+  const hardTds = net * hardnessPct/100;
+  const bufTds  = net * (1 - hardnessPct/100);
+
+  // hardness blend
+  const hc = hardnessCands();
+  const hWeights = hc.map(k=>Math.max(share[shareKey(k,"hardness")]||0,0));
+  const hSum = hWeights.reduce((a,b)=>a+b,0);
+  if(hSum>0 && hardTds>0){
+    hc.forEach((k,i)=>{
+      const portion = hardTds * (hWeights[i]/hSum);
+      if(portion<=0) return;
+      const m=MINERALS[k]; const drv = m.ions.Mg?"Mg":(m.ions.Ca?"Ca":null);
+      if(!drv) return;
+      const driverPpm = portion / compoundTdsPerDriver(m, drv);
+      addMineral(ions,doses,k,drv,driverPpm);
+    });
+  }
+
+  // buffer blend (exclude any mineral already used as hardness to avoid double dosing)
+  const usedKeys = doses.map(d=>d.key);
+  const bc = bufferCands().filter(k=>!usedKeys.includes(k));
+  const bWeights = bc.map(k=>Math.max(share[shareKey(k,"buffer")]||0,0));
+  const bSum = bWeights.reduce((a,b)=>a+b,0);
+  if(bSum>0 && bufTds>0){
+    bc.forEach((k,i)=>{
+      const portion = bufTds * (bWeights[i]/bSum);
+      if(portion<=0) return;
+      const m=MINERALS[k]; const drv = m.ions.HCO3?"HCO3":(m.ions.CO3?"CO3":null);
+      if(!drv) return;
+      const driverPpm = portion / compoundTdsPerDriver(m, drv);
+      addMineral(ions,doses,k,drv,driverPpm);
+    });
+  }
+
+  let mineralTds=0; for(const i in ions) mineralTds+=ions[i];
+  return { doses, ions, finalTds: Math.round(baseTds + mineralTds) };
+}
+
+/* ion display colour */
+const IONCOL = { Mg:"#1d9e75", Ca:"#993c1d", K:"#185fa5", Na:"#7a5c12", HCO3:"#185fa5", SO4:"#c2762c", Cl:"#a32d2d", CO3:"#534ab7" };
+const IONLBL = { Mg:"Mg²⁺", Ca:"Ca²⁺", K:"K⁺", Na:"Na⁺", HCO3:"HCO₃⁻", SO4:"SO₄²⁻", Cl:"Cl⁻", CO3:"CO₃²⁻" };
+
+/* ───────────────── Render ───────────────── */
+function el(id){return document.getElementById(id);}
+
+function renderMineralList(){
+  const box = el('mlist'); box.innerHTML='';
+
+  // blend banner: announce when a role is split across multiple minerals
+  if(mode==='blend'){
+    const hc=hardnessCands(), bc=bufferCands();
+    const msgs=[];
+    if(hc.length>1) msgs.push('hardness split across '+hc.length+' minerals');
+    if(bc.length>1) msgs.push('buffer split across '+bc.length+' minerals');
+    if(msgs.length){
+      const banner=document.createElement('div');
+      banner.className='blendbanner';
+      banner.innerHTML='<b>Blending.</b> '+msgs.join(' · ')+
+        '. Each mineral\'s share of its role is shown below; the percentages within a role always total 100. Untick one to use a single mineral instead.';
+      box.appendChild(banner);
+    }
+  }
+
+  for(const key in MINERALS){
+    const m = MINERALS[key];
+    const lab = document.createElement('label');
+    lab.className = 'mtoggle'+(enabled[key]?' on':'')+(m.risk?' warn':'');
+    let pills = '';
+    if(m.risk) pills += '<span class="pill risk">espresso risk</span>';
+    if(m.adv)  pills += '<span class="pill adv">advanced</span>';
+
+    // blend share sliders — only shown when 2+ minerals share a role (an actual blend)
+    let blendCtrl = '';
+    if(enabled[key] && mode==='blend'){
+      const r = roleOf[key];
+      const hc = hardnessCands(), bc = bufferCands();
+      if((r==="hardness"||r==="both") && hc.length>1){
+        const sk=shareKey(key,"hardness");
+        const pct = sharePct(key,"hardness");
+        blendCtrl += '<div class="shrow"><span class="shlab hard">hardness share</span>'+
+          '<input type="range" class="shslider" min="0" max="100" step="5" value="'+(share[sk])+'" data-sk="'+sk+'">'+
+          '<span class="shval">'+pct+'%</span></div>';
+      }
+      if((r==="buffer"||r==="both") && bc.length>1){
+        const sk=shareKey(key,"buffer");
+        const pct = sharePct(key,"buffer");
+        blendCtrl += '<div class="shrow"><span class="shlab buf">buffer share</span>'+
+          '<input type="range" class="shslider" min="0" max="100" step="5" value="'+(share[sk])+'" data-sk="'+sk+'">'+
+          '<span class="shval">'+pct+'%</span></div>';
+      }
+    }
+
+    lab.innerHTML =
+      '<input type="checkbox" '+(enabled[key]?'checked':'')+' data-k="'+key+'">'+
+      '<span class="mt-body"><span class="mt-name">'+m.name+
+      ' <span class="mt-formula">'+m.formula+'</span> '+pills+'</span>'+
+      '<span class="mt-desc">'+m.note+'</span>'+blendCtrl+'</span>';
+    box.appendChild(lab);
+  }
+  // checkbox handlers
+  box.querySelectorAll('input[type=checkbox]').forEach(cb=>{
+    cb.addEventListener('change',e=>{
+      enabled[e.target.dataset.k]=e.target.checked;
+      renderMineralList(); renderAll();
+    });
+  });
+  // share slider handlers — stop label from toggling checkbox
+  box.querySelectorAll('.shslider').forEach(sl=>{
+    sl.addEventListener('input',e=>{ e.stopPropagation();
+      share[sl.dataset.sk]=Number(sl.value);
+      renderMineralList();   // re-render so all normalised % update together
+      renderAll();
+    });
+    sl.addEventListener('click',e=>e.preventDefault());
+  });
+}
+
+function renderRecipe(prefix, tds, ratio){
+  const r = computeRecipe(Number(el('base').value)||0, tds, ratio);
+  const dbox = el(prefix+'doses'); dbox.innerHTML='';
+
+  if(r.doses.length===0){
+    dbox.innerHTML='<div class="notice amber">Enable at least one hardness and one buffer mineral.</div>';
+    el(prefix+'tds-out').textContent = r.finalTds;
+    renderIons(prefix, r); return r;
+  }
+
+  const stock = (prep.method==='stock');
+
+  if(!stock){
+    // DIRECT mode: grams scaled to batch litres
+    const gScale = prep.batchL;
+    r.doses.forEach(d=>{
+      const m=MINERALS[d.key];
+      const driver = m.ions.Mg?"Mg":(m.ions.Ca?"Ca":(m.ions.HCO3?"HCO3":"CO3"));
+      const grams = d.grams * gScale;
+      const div=document.createElement('div'); div.className='dose';
+      div.innerHTML='<span class="mname"><span class="swatch" style="background:'+(IONCOL[driver]||'#999')+'"></span>'+
+        m.name+' <span style="color:var(--ink-soft);font-size:12px">'+m.formula+'</span></span>'+
+        '<span class="amt">'+grams.toFixed(4)+' <small>g</small></span>';
+      dbox.appendChild(div);
+    });
+    el(prefix+'tds-out').textContent = r.finalTds;
+    renderIons(prefix, r);
+    return r;
+  }
+
+  // STOCK mode: two separate stocks (hardness + buffer), pipette dosing
+  const X = prep.strength;
+  const stockL = toL(prep.stockVol, prep.stockUnit);   // vial volume in L
+  const batchL = toL(prep.batchVol, prep.batchUnit);   // coffee water per brew in L
+  const stockUnitTxt = prep.stockUnit;
+  const vialShown = trimNum(prep.stockVol)+' '+stockUnitTxt;
+
+  // grams of each mineral for the whole vial = (g/L) × strength × vialVolume(L)
+  const gFactor = X * stockL;
+
+  // classify doses by driver: Mg/Ca -> hardness stock A ; HCO3/CO3 -> buffer stock B
+  const stockA=[], stockB=[];
+  r.doses.forEach(d=>{
+    const m=MINERALS[d.key];
+    if(m.ions.Mg || m.ions.Ca){ stockA.push(d); }   // hardness driver present
+    else { stockB.push(d); }
+  });
+
+  function renderStock(list, label, cls){
+    if(list.length===0) return;
+    const head=document.createElement('div'); head.className='stocklabel '+cls;
+    head.textContent=label+' — make up to '+vialShown;
+    dbox.appendChild(head);
+    // solubility check: total g of each compound vs its solubility in the vial volume
+    let overSol=false, satPct=0;
+    list.forEach(d=>{
+      const m=MINERALS[d.key];
+      const driver = m.ions.Mg?"Mg":(m.ions.Ca?"Ca":(m.ions.HCO3?"HCO3":"CO3"));
+      const grams=d.grams*gFactor;
+      const concGL = stockL>0 ? grams/stockL : Infinity;   // g of compound per L of stock
+      const pct = m.sol ? concGL/m.sol*100 : 0;
+      if(pct>satPct) satPct=pct;
+      if(m.sol && concGL>m.sol) overSol=true;
+      const div=document.createElement('div'); div.className='dose'+(m.sol&&concGL>m.sol?' dose-bad':'');
+      div.innerHTML='<span class="mname"><span class="swatch" style="background:'+(IONCOL[driver]||'#999')+'"></span>'+
+        m.name+' <span style="color:var(--ink-soft);font-size:12px">'+m.formula+'</span></span>'+
+        '<span class="amt">'+grams.toFixed(4)+' <small>g</small></span>';
+      dbox.appendChild(div);
+    });
+    if(overSol){
+      const f=document.createElement('div'); f.className='flag bad';
+      f.innerHTML='⚠ Will not dissolve — this exceeds the salt\'s solubility in '+vialShown+
+        '. Lower the strength, or make the stock in a larger volume.';
+      dbox.appendChild(f);
+    } else if(satPct>70){
+      const f=document.createElement('div'); f.className='flag warn';
+      f.innerHTML='Near saturation (~'+Math.round(satPct)+'% of solubility). Dissolve in slightly warm water and keep it from chilling, or reduce strength.';
+      dbox.appendChild(f);
+    }
+  }
+  renderStock(stockA,'Stock A · hardness','hard');
+  renderStock(stockB,'Stock B · buffer','buf');
+
+  // dosing: per brew, pipette (batchL / X) of EACH stock
+  const doseL = batchL / X;
+  const doseMl = doseL*1000;
+  const doseUl = doseL*1e6;
+  const nStocks = (stockA.length>0?1:0)+(stockB.length>0?1:0);
+  const topUpMl = (batchL - doseL*nStocks)*1000;
+  const batchesPerVial = Math.floor(stockL / doseL);
+  const doseTxt = doseMl>=1 ? trimNum(doseMl)+' mL ('+trimNum(doseUl)+' µL)' : trimNum(doseUl)+' µL';
+  const batchTxt = batchL>=1 ? trimNum(batchL)+' L' : trimNum(batchL*1000)+' mL';
+
+  // practicality flags
+  const flags=[];
+  if(X<=1) flags.push('At 1× the "stock" is just the final water — there is nothing to concentrate. Set a strength of at least ~10×.');
+  else if(doseMl>10) flags.push('Each dose is '+trimNum(doseMl)+' mL — too large for a micropipette. Raise the strength or reduce the batch size.');
+  if(batchesPerVial<1 && X>1) flags.push('This vial holds less than one full brew. Make a larger stock volume or a smaller batch.');
+  if(topUpMl<0) flags.push('The doses alone exceed the batch volume — strength is too low for this batch size.');
+
+  if(flags.length){
+    const fb=document.createElement('div'); fb.className='flag bad';
+    fb.innerHTML='⚠ '+flags.join('<br>⚠ ');
+    dbox.appendChild(fb);
+  } else {
+    const line=document.createElement('div'); line.className='doseline';
+    let inner = 'Per <b>'+batchTxt+'</b> brew: pipette <span class="big">'+doseTxt+'</span>';
+    if(nStocks===2) inner += ' of <b>each</b> stock';
+    inner += ', then top up to volume with about <b>'+trimNum(topUpMl)+' mL</b> RO water.<br>'+
+      '<span style="color:var(--ink-soft)">Each '+vialShown+' vial at <b>'+trimNum(X)+'×</b> yields about <b>'+batchesPerVial+'</b> brews.</span>';
+    line.innerHTML=inner;
+    dbox.appendChild(line);
+  }
+
+  el(prefix+'tds-out').textContent = r.finalTds;
+  renderIons(prefix, r);
+  return r;
+}
+
+function renderIons(prefix, r){
+  const tb = el(prefix+'ions'); tb.innerHTML='';
+  const order=["Mg","Ca","SO4","Cl","HCO3","CO3","K","Na"];
+  order.forEach(ion=>{
+    if(r.ions[ion] && r.ions[ion]>0.05){
+      const tr=document.createElement('tr');
+      tr.innerHTML='<td><span class="swatch" style="display:inline-block;width:8px;height:8px;border-radius:2px;background:'+IONCOL[ion]+';margin-right:7px"></span>'+IONLBL[ion]+'</td>'+
+        '<td>'+r.ions[ion].toFixed(1)+'</td>';
+      tb.appendChild(tr);
+    }
+  });
+}
+function trimNum(n){ return (Math.round(n*100)/100).toString(); }
+
+function renderAll(){
+  const ft=Number(el('ftds').value), fr=Number(el('fratio').value);
+  const et=Number(el('etds').value), er=Number(el('eratio').value);
+  el('ftds-v').textContent=ft; el('fratio-v').textContent=fr;
+  el('etds-v').textContent=et; el('eratio-v').textContent=er;
+
+  // in ion mode the TDS/ratio sliders don't drive the result — dim them
+  const ionMode = (mode==='ion');
+  ['ftds','fratio','etds','eratio'].forEach(id=>{
+    el(id).disabled = ionMode;
+    el(id).style.opacity = ionMode ? .4 : 1;
+  });
+  document.querySelectorAll('.rc-filter .slider-row, .rc-espresso .slider-row')
+    .forEach(r=>r.style.opacity = ionMode ? .45 : 1);
+
+  if(ionMode){
+    // single shared result driven by ion targets; show it in both columns identically
+    renderRecipe('f',ft,fr);
+    const er2 = renderRecipe('e',et,er);
+    el('echloride-warn').classList.toggle('hidden', !(er2.ions.Cl && er2.ions.Cl>0.5));
+    // ion-mode banner on each recipe
+    setIonBanner('f'); setIonBanner('e');
+  } else {
+    clearIonBanner('f'); clearIonBanner('e');
+    renderRecipe('f',ft,fr);
+    const er2 = renderRecipe('e',et,er);
+    el('echloride-warn').classList.toggle('hidden', !(er2.ions.Cl && er2.ions.Cl>0.5));
+  }
+  renderLearnMinerals();
+  if(typeof renderRecipes==='function' && el('recipe-list') && el('recipe-list').children.length) renderRecipes();
+}
+function setIonBanner(prefix){
+  let b=el(prefix+'ionbanner');
+  if(!b){
+    b=document.createElement('div'); b.id=prefix+'ionbanner'; b.className='notice purple';
+    b.style.marginTop='0'; b.style.marginBottom='12px';
+    b.textContent='Ion-target mode: doses come from your cation targets in Setup, not the sliders above.';
+    el(prefix+'doses').parentElement.insertBefore(b, el(prefix+'doses'));
+  }
+}
+function clearIonBanner(prefix){ const b=el(prefix+'ionbanner'); if(b) b.remove(); }
+
+function renderLearnMinerals(){
+  const tb=el('learn-minerals'); if(!tb) return; tb.innerHTML='';
+  for(const key in MINERALS){
+    if(!enabled[key]) continue;
+    const m=MINERALS[key];
+    const ionTxt=Object.keys(m.ions).map(i=>IONLBL[i]).join(' + ');
+    const tr=document.createElement('tr');
+    tr.innerHTML='<td><strong>'+m.name+'</strong><br><span style="color:var(--ink-soft);font-size:12px">'+m.formula+'</span></td>'+
+      '<td style="text-align:left">'+ionTxt+'</td>';
+    tb.appendChild(tr);
+  }
+}
+
+/* ───────────────── Tabs ───────────────── */
+document.querySelectorAll('.tab').forEach(t=>{
+  t.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected','false'));
+    t.setAttribute('aria-selected','true');
+    ['build','coffee','recipes','learn'].forEach(name=>{
+      el('tab-'+name).classList.toggle('hidden', name!==t.dataset.tab);
+    });
+  });
+});
+
+/* ───────────────── Recipe library ─────────────────
+   Each recipe carries hardness & alkalinity as CaCO3 (water-chemistry convention),
+   derived from the Barista Hustle water set. The app fields (added ion ppm, final TDS,
+   hardness share) are computed from those, so loading a recipe sets the sliders exactly. */
+const RECIPES = [
+  { id:"melbourne", name:"Melbourne", hardCaCO3:25, alkCaCO3:11,
+    desc:"Very soft, low mineral. Long filter brews, cuppings, darker espresso roasts." },
+  { id:"budapest", name:"WOC Budapest", hardCaCO3:54, alkCaCO3:40,
+    desc:"World Brewers Cup target range. Balanced, classic competition water." },
+  { id:"sca", name:"SCA", hardCaCO3:72, alkCaCO3:40,
+    desc:"Official SCA specification (2009 handbook). A safe all-round reference." },
+  { id:"bh", name:"Barista Hustle Original", hardCaCO3:85, alkCaCO3:40,
+    desc:"Where it all began. Top of the SCA hardness range." },
+  { id:"rao", name:"Rao Water", hardCaCO3:80, alkCaCO3:50,
+    desc:"Close to Scott Rao's recommendation. Slightly higher hardness and buffer." },
+  { id:"hendon", name:"Hendon Ideal", hardCaCO3:105, alkCaCO3:31,
+    desc:"Near the centre of Hendon & Colonna-Dashwood's 'ideal brew zone'." },
+  { id:"prettyhard", name:"Pretty Hard", hardCaCO3:133, alkCaCO3:35,
+    desc:"High hardness, short filter brews. Pulls a lot out — adapt the brew recipe." },
+  { id:"harddotaf", name:"Hard dot AF", hardCaCO3:186, alkCaCO3:45,
+    desc:"Amp at 11. Very high mineral level; brew parameters need to change a lot." }
+];
+
+/* convert a recipe's CaCO3 figures into the app's ion ppm + slider settings */
+function recipeToApp(r){
+  const mg  = (r.hardCaCO3/100.09)*MW.Mg;       // Mg2+ ppm (all hardness as Mg)
+  const so4 = mg*(MW.SO4/MW.Mg);                // sulfate that rides along (Epsom)
+  const hco3= (r.alkCaCO3/50.045)*MW.HCO3;      // HCO3- ppm
+  const na  = hco3*(MW.Na/MW.HCO3);             // sodium (NaHCO3) — or K if KHCO3
+  const added = mg+so4+hco3+na;
+  const base = Number(el('base').value)||0;
+  const finalTds = Math.round(base+added);
+  const hardShare = added>0 ? Math.round((mg+so4)/added*100) : 55;
+  return { mg, so4, hco3, na, added, finalTds, hardShare,
+           // app sliders clamp: target 40-250, share 20-85
+           tds: Math.max(40,Math.min(250,finalTds)),
+           share: Math.max(20,Math.min(85,hardShare)) };
+}
+
+/* ── tracking via persistent storage (graceful if unavailable) ── */
+const track = {};   // id -> {made:ISOdate|null, fav:bool, stars:0-5, note:""}
+async function loadTracking(){
+  try{
+    const res = await window.storage.get('recipe-tracking', false);
+    if(res && res.value) Object.assign(track, JSON.parse(res.value));
+  }catch(e){ /* no storage / first run */ }
+}
+async function saveTracking(){
+  try{ await window.storage.set('recipe-tracking', JSON.stringify(track), false); }
+  catch(e){ /* storage unavailable — session only */ }
+}
+function tr(id){ if(!track[id]) track[id]={made:null,fav:false,stars:0,note:""}; return track[id]; }
+
+function pipetteNote(r){
+  // dose volume per brew, in stock mode, for THIS recipe's added load is independent of recipe;
+  // but the per-recipe practicality we surface is whether the recipe's doses sit in the 100-1000 µL window
+  // at the current strength + batch. dose(µL)=batch(L)/strength×1e6. Same for all recipes (volume only).
+  if(prep.method!=='stock') return null;
+  const doseUl = (toL(prep.batchVol,prep.batchUnit)/prep.strength)*1e6;
+  if(doseUl>=100 && doseUl<=1000) return {cls:'ok', txt:`Pipette dose ${Math.round(doseUl)} µL — within your 100–1000 µL range.`};
+  if(doseUl<100) return {cls:'warn', txt:`Pipette dose ${doseUl.toFixed(0)} µL — below your 100 µL minimum. Lower the strength or make a larger batch.`};
+  return {cls:'warn', txt:`Pipette dose ${Math.round(doseUl)} µL — above your 1000 µL max. Raise the strength or split the draw.`};
+}
+
+function renderRecipes(){
+  const box = el('recipe-list'); if(!box) return; box.innerHTML='';
+  RECIPES.forEach(r=>{
+    const a = recipeToApp(r);
+    const t = tr(r.id);
+    const card = document.createElement('div');
+    card.className = 'rcard'+(t.fav?' fav':'');
+
+    const madeBadge = t.made ? '<span class="made-badge">made '+t.made+'</span>' : '';
+    let stars=''; for(let i=1;i<=5;i++) stars+='<span class="rstar'+(i<=t.stars?' on':'')+'" data-id="'+r.id+'" data-s="'+i+'">★</span>';
+    const pip = pipetteNote(r);
+
+    card.innerHTML =
+      '<div class="rcard-top"><div class="rcard-name">'+r.name+madeBadge+'</div></div>'+
+      '<div class="rcard-desc">'+r.desc+'</div>'+
+      '<div class="rcard-figs">'+
+        '<div class="figbox"><div class="ft">Water chemistry (as CaCO₃)</div>'+
+          '<div class="fr"><span>Hardness</span><b>'+r.hardCaCO3+' ppm</b></div>'+
+          '<div class="fr"><span>Alkalinity</span><b>'+r.alkCaCO3+' ppm</b></div></div>'+
+        '<div class="figbox"><div class="ft">App builds (dissolved solids)</div>'+
+          '<div class="fr"><span>Mg²⁺</span><b>'+a.mg.toFixed(1)+'</b></div>'+
+          '<div class="fr"><span>SO₄²⁻</span><b>'+a.so4.toFixed(1)+'</b></div>'+
+          '<div class="fr"><span>HCO₃⁻</span><b>'+a.hco3.toFixed(1)+'</b></div>'+
+          '<div class="fr"><span>Final TDS</span><b>'+a.finalTds+' ppm</b></div></div>'+
+      '</div>'+
+      (pip?'<div class="pipnote '+pip.cls+'">'+pip.txt+'</div>':'')+
+      '<div class="rcard-actions" style="margin-top:10px">'+
+        '<button class="rbtn load" data-id="'+r.id+'">Load → filter</button>'+
+        '<button class="rbtn load" data-id="'+r.id+'" data-esp="1">Load → espresso</button>'+
+        '<button class="rbtn made ghost'+(t.made?' on':'')+'" data-id="'+r.id+'" data-act="made">'+(t.made?'✓ made':'Mark made')+'</button>'+
+        '<button class="rbtn ghost'+(t.fav?' on':'')+'" data-id="'+r.id+'" data-act="fav">'+(t.fav?'★ favourite':'☆ favourite')+'</button>'+
+        '<span class="rstars">'+stars+'</span>'+
+        '<button class="rbtn ghost" data-id="'+r.id+'" data-act="note">Note</button>'+
+      '</div>'+
+      '<textarea class="rnote'+(t.note?' show':'')+'" data-id="'+r.id+'" placeholder="Tasting note — brew method, grind, what you thought…">'+(t.note||'')+'</textarea>';
+    box.appendChild(card);
+  });
+
+  // wire actions
+  box.querySelectorAll('.rbtn.load').forEach(b=>b.addEventListener('click',()=>{
+    const r = RECIPES.find(x=>x.id===b.dataset.id); const a=recipeToApp(r);
+    if(b.dataset.esp){ el('etds').value=a.tds; el('eratio').value=a.share; }
+    else { el('ftds').value=a.tds; el('fratio').value=a.share; }
+    renderAll();
+    document.querySelector('.tab[data-tab="build"]').click();
+    window.scrollTo({top:0,behavior:'smooth'});
+  }));
+  box.querySelectorAll('.rbtn[data-act]').forEach(b=>b.addEventListener('click',()=>{
+    const t=tr(b.dataset.id);
+    if(b.dataset.act==='made') t.made = t.made ? null : new Date().toISOString().slice(0,10);
+    if(b.dataset.act==='fav') t.fav = !t.fav;
+    if(b.dataset.act==='note'){ const ta=box.querySelector('.rnote[data-id="'+b.dataset.id+'"]'); ta.classList.toggle('show'); if(ta.classList.contains('show')) ta.focus(); return; }
+    saveTracking(); renderRecipes();
+  }));
+  box.querySelectorAll('.rstar').forEach(s=>s.addEventListener('click',()=>{
+    const t=tr(s.dataset.id); const v=Number(s.dataset.s);
+    t.stars = (t.stars===v ? 0 : v);   // click same star again to clear
+    saveTracking(); renderRecipes();
+  }));
+  box.querySelectorAll('.rnote').forEach(ta=>ta.addEventListener('input',()=>{
+    tr(ta.dataset.id).note = ta.value; saveTracking();
+  }));
+}
+
+/* ───────────────── Sliders ───────────────── */
+['ftds','fratio','etds','eratio'].forEach(id=>{
+  el(id).addEventListener('input',renderAll);
+});
+el('base').addEventListener('input',renderAll);
+
+/* ───────────────── Mode toggle ───────────────── */
+document.querySelectorAll('#modetog button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    mode = b.dataset.mode;
+    document.querySelectorAll('#modetog button').forEach(x=>x.classList.toggle('on',x===b));
+    el('ion-panel').classList.toggle('hidden', mode!=='ion');
+    el('blend-help').classList.toggle('hidden', mode!=='blend');
+    renderMineralList(); renderAll();
+  });
+});
+['it-mg','it-ca','it-hco3'].forEach(id=>{
+  el(id).addEventListener('input',()=>{
+    ionTarget.Mg  = Number(el('it-mg').value)||0;
+    ionTarget.Ca  = Number(el('it-ca').value)||0;
+    ionTarget.HCO3= Number(el('it-hco3').value)||0;
+    renderAll();
+  });
+});
+
+/* ───────────────── Prep / batch / stock controls ───────────────── */
+document.querySelectorAll('#preptog button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    prep.method=b.dataset.prep;
+    document.querySelectorAll('#preptog button').forEach(x=>x.classList.toggle('on',x===b));
+    el('direct-ctrl').classList.toggle('hidden', prep.method!=='direct');
+    el('stock-ctrl').classList.toggle('hidden', prep.method!=='stock');
+    renderAll();
+  });
+});
+el('batchL').addEventListener('input',()=>{ prep.batchL=Number(el('batchL').value)||1; renderAll(); });
+el('stockX').addEventListener('input',()=>{ prep.strength=Number(el('stockX').value)||1000; renderAll(); });
+el('stockVol').addEventListener('input',()=>{ prep.stockVol=Number(el('stockVol').value)||10; renderAll(); });
+el('batchVol').addEventListener('input',()=>{ prep.batchVol=Number(el('batchVol').value)||1; renderAll(); });
+document.querySelectorAll('#stockUnitTog button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    prep.stockUnit=b.dataset.u;
+    document.querySelectorAll('#stockUnitTog button').forEach(x=>x.classList.toggle('on',x===b));
+    renderAll();
+  });
+});
+document.querySelectorAll('#batchUnitTog button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    prep.batchUnit=b.dataset.u;
+    document.querySelectorAll('#batchUnitTog button').forEach(x=>x.classList.toggle('on',x===b));
+    renderAll();
+  });
+});
+
+/* ───────────────── Coffee match: presets ───────────────── */
+const PRESETS = [
+  { n:"Bright filter",  d:"Light, washed",      tds:95,  hard:60, method:"filter" },
+  { n:"Balanced",       d:"All-rounder",        tds:120, hard:55, method:"filter" },
+  { n:"Sweet & round",  d:"Naturals, fruit",    tds:130, hard:45, method:"filter" },
+  { n:"Espresso",       d:"Classic shot",       tds:145, hard:60, method:"espresso" }
+];
+function renderPresets(){
+  const box=el('presets'); box.innerHTML='';
+  PRESETS.forEach(p=>{
+    const b=document.createElement('button'); b.className='preset';
+    b.innerHTML='<div class="pn">'+p.n+'</div><div class="pd">'+p.d+' &middot; '+p.tds+' ppm</div>';
+    b.addEventListener('click',()=>applyToBuild(p.tds,p.hard,p.method));
+    box.appendChild(b);
+  });
+}
+
+/* ───────────────── Coffee match: rule engine ───────────────── */
+const SPEC = { process:null, roast:null, method:"filter", goal:null };
+const CHIPS = {
+  process:["Washed","Natural","Honey","Anaerobic"],
+  roast:["Light","Medium","Dark"],
+  method:["Filter","Espresso"],
+  goal:["Brightness","Balance","Sweetness","Body"]
+};
+function renderChips(){
+  for(const cat in CHIPS){
+    const box=el('chips-'+cat); box.innerHTML='';
+    CHIPS[cat].forEach(val=>{
+      const b=document.createElement('button'); b.className='chip'; b.textContent=val;
+      const cur = cat==='method'? SPEC.method.toLowerCase()===val.toLowerCase() : SPEC[cat]===val;
+      if(cur) b.classList.add('on');
+      b.addEventListener('click',()=>{
+        if(cat==='method'){ SPEC.method=val.toLowerCase(); }
+        else { SPEC[cat] = (SPEC[cat]===val? null : val); }
+        renderChips(); recompute();
+      });
+      box.appendChild(b);
+    });
+  }
+}
+function recompute(){
+  // baseline
+  let tds = SPEC.method==='espresso'?145:115;
+  let hard = SPEC.method==='espresso'?60:55;
+
+  // roast
+  if(SPEC.roast==='Light'){ tds+=8; hard+=8; }
+  if(SPEC.roast==='Dark'){ tds-=10; hard-=10; }
+
+  // process
+  if(SPEC.process==='Washed'){ hard+=5; }
+  if(SPEC.process==='Natural'||SPEC.process==='Anaerobic'){ hard-=8; tds+=5; }
+
+  // goal overrides
+  if(SPEC.goal==='Brightness'){ hard+=10; tds-=5; }
+  if(SPEC.goal==='Sweetness'){ hard-=10; }
+  if(SPEC.goal==='Body'){ tds+=12; hard-=5; }
+
+  // clamp
+  tds=Math.max(60,Math.min(190,Math.round(tds/5)*5));
+  hard=Math.max(25,Math.min(80,Math.round(hard)));
+
+  // narrative
+  let title = SPEC.method==='espresso'?"Espresso profile":"Filter profile";
+  const bits=[];
+  if(SPEC.roast) bits.push(SPEC.roast.toLowerCase()+" roast");
+  if(SPEC.process) bits.push(SPEC.process.toLowerCase());
+  if(SPEC.goal) bits.push("for "+SPEC.goal.toLowerCase());
+  const sub = bits.length? bits.join(", ")+"." :
+    "Balanced starting point. Add detail above to refine.";
+
+  el('reco-title').textContent=title;
+  el('reco-sub').textContent=sub;
+  el('reco-tds-l').textContent=tds+" ppm";
+  el('reco-hard-l').textContent=hard+"%";
+  el('reco-tds-bar').style.width=Math.round((tds-40)/(250-40)*100)+"%";
+  el('reco-hard-bar').style.width=hard+"%";
+  el('applyreco').textContent = "Send to build → "+(SPEC.method==='espresso'?"espresso":"filter");
+
+  el('applyreco').onclick=()=>applyToBuild(tds,hard,SPEC.method);
+}
+function applyToBuild(tds,hard,method){
+  if(method==='espresso'){ el('etds').value=tds; el('eratio').value=hard; }
+  else { el('ftds').value=tds; el('fratio').value=hard; }
+  renderAll();
+  document.querySelector('.tab[data-tab="build"]').click();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ───────────────── Init ───────────────── */
+renderMineralList();
+renderPresets();
+renderChips();
+recompute();
+renderAll();
+loadTracking().then(renderRecipes);
+
+/* ───────────────── PWA install ───────────────── */
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault(); deferredPrompt=e;
+  const b=el('installbtn'); if(b) b.classList.add('show');
+});
+(function(){ const b=el('installbtn'); if(b) b.addEventListener('click',async()=>{
+  if(!deferredPrompt) return;
+  deferredPrompt.prompt(); await deferredPrompt.userChoice;
+  deferredPrompt=null; b.classList.remove('show');
+}); })();
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
